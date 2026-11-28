@@ -14,6 +14,7 @@ const emptyForm = { email: '', password: '' }
 export default function Login() {
   const [windowWidth, setWindowWidth] = useState(0)
   const [form, setForm] = useState(emptyForm)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const { authenticate, token, hasHydrated } = useAuthStore()
 
@@ -42,16 +43,18 @@ export default function Login() {
   }
 
   async function handleSubmit(event: FormEvent) {
+    setErrorMessage(null)
     event.preventDefault()
 
     try {
       await authenticate(form)
       router.push('/dashboard')
     } catch (error) {
-      if (axios.isAxiosError(error)) {
-        console.error(error.response?.data?.error)
-      } else if(error instanceof Error) {
-        console.error(error.message)
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        setErrorMessage('E-mail ou senha incorretos')
+        console.error(error.response?.data?.message)
+      } else {
+        setErrorMessage('Não foi possível entrar. Tente novamente.')
       }
     }
   }
@@ -114,6 +117,7 @@ export default function Login() {
                     type="email"
                     value={form.email}
                     onChange={e => handleChange('email', e.target.value)}
+                    required
                     className="border-0 bg-gray-50 focus:border placeholder:text-gray-500 placeholder:text-sm transition-colors"
                     placeholder="seu@email.com"
                   />
@@ -125,6 +129,7 @@ export default function Login() {
                     type="password"
                     value={form.password}
                     onChange={e => handleChange('password', e.target.value)}
+                    required
                     className="border-0 bg-gray-50 focus:border placeholder:text-gray-500 placeholder:text-sm transition-colors"
                     placeholder="******"
                   />
@@ -139,6 +144,10 @@ export default function Login() {
                   Esqueceu a senha?
                 </Link>
               </div>
+
+              {errorMessage && (
+                <p className="text-sm text-red-500">{errorMessage}</p>
+              )}
 
               <Button type="submit" className="bg-blue py-4.5 w-full">Entrar</Button>
 
@@ -193,6 +202,7 @@ export default function Login() {
                 type="email"
                 value={form.email}
                 onChange={e => handleChange('email', e.target.value)}
+                required
                 className="border-0 bg-gray-50 focus:border placeholder:text-gray-500 placeholder:text-sm transition-colors"
                 placeholder="seu@email.com"
               />
@@ -204,6 +214,7 @@ export default function Login() {
                 type="password"
                 value={form.password}
                 onChange={e => handleChange('password', e.target.value)}
+                required
                 className="border-0 bg-gray-50 focus:border placeholder:text-gray-500 placeholder:text-sm transition-colors"
                 placeholder="******"
               />
@@ -218,6 +229,10 @@ export default function Login() {
               Esqueceu a senha?
             </Link>
           </div>
+
+          {errorMessage && (
+            <p className="text-sm text-red-500">{errorMessage}</p>
+          )}
 
           <Button type="submit" className="bg-blue py-4.5">Entrar</Button>
 
