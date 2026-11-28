@@ -19,10 +19,17 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      useAuthStore.getState().logout()
-      window.location.href = '/login'
+    // 401 pega a rota e verifica se a rota é de login
+    //config = configuração da requisição que falhou
+    const isLoginRequest = error.config?.url === '/sessions'
+
+    // se nao for de login deloga o user porque 401 que vem de sessions/login 
+    // é senha errada e nao token expirado
+    if (error.response?.status === 401 && !isLoginRequest) {
+       useAuthStore.getState().logout()
+       window.location.href = '/login'
     }
+
     return Promise.reject(error)
   }
 )
