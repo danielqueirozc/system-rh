@@ -42,6 +42,7 @@ export class AuthenticateController {
       throw new UnauthorizedException('user credentials do not match.')
     }
 
+    // sign() transforma o objeto numa string assinada (o token JWT)
     const accessToken = this.jwt.sign({ sub: user.id })
 
     const { password: _, ...userWithoutPassword } = user
