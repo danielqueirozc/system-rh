@@ -9,7 +9,7 @@ describe('Authenticate (E2E)', () => {
   let app: INestApplication
   let prisma: PrismaService
 
-   beforeAll(async () => {
+  beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
     }).compile()

@@ -3,10 +3,12 @@ import { PrismaService } from "@/database/prisma/prisma.service"
 import type { INestApplication } from "@nestjs/common"
 import { Test } from "@nestjs/testing"
 import request from 'supertest'
+import { getAuthToken } from "../../../../test/utils/get-auth-token"
 
 describe('Service (e2e)', () => {
   let app: INestApplication
   let prisma: PrismaService
+  let token: string
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -18,13 +20,17 @@ describe('Service (e2e)', () => {
 
     await app.init()
 
+    token = await getAuthToken({ app, prisma, role: 'ADMIN' })
+
     await prisma.service.create({
       data: { name: 'Encanamento', description: 'Reparos, instalação e manutenção hidráulica' },
     })
   })
 
   test('[GET] /service', async () => {
-    const response = await request(app.getHttpServer()).get('/service')
+    const response = await request(app.getHttpServer())
+      .get('/service')
+      .set('Authorization', `Bearer ${token}`)
 
     expect(response.statusCode).toBe(200)
     expect(response.body.services.length).toBeGreaterThan(0)

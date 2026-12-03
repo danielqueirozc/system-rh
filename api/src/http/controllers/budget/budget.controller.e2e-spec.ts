@@ -4,10 +4,12 @@ import type { INestApplication } from "@nestjs/common"
 import { Test } from "@nestjs/testing"
 import request from 'supertest'
 import { number } from "zod"
+import { getAuthToken } from "../../../../test/utils/get-auth-token"
 
 describe("Budget", () => {
   let app: INestApplication
   let prisma: PrismaService
+  let token: string
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -18,6 +20,8 @@ describe("Budget", () => {
     prisma = moduleRef.get(PrismaService)
 
     await app.init()
+
+    token = await getAuthToken({ app, prisma, role: 'ADMIN' })
   })
 
   test('[POST] /budget', async () => {
@@ -45,7 +49,10 @@ describe("Budget", () => {
       },
     })
 
-    const budget = await request(app.getHttpServer()).post('/budget').send({
+    const budget = await request(app.getHttpServer())
+    .post('/budget')
+    .set('Authorization', `Bearer ${token}`)
+    .send({
       description: 'pintar todos os comodos da casa',
       value: 8000,
       date: new Date(),
@@ -100,7 +107,10 @@ describe("Budget", () => {
       }
     })
 
-    const changeStatus = await request(app.getHttpServer()).patch('/budget').send({
+    const changeStatus = await request(app.getHttpServer())
+    .patch('/budget')
+    .set('Authorization', `Bearer ${token}`)
+    .send({
       id: budget.id,
       status: 'APPROVED'
     })
