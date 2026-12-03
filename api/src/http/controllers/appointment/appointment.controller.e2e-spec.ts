@@ -3,10 +3,12 @@ import { PrismaService } from "@/database/prisma/prisma.service"
 import type { INestApplication } from "@nestjs/common"
 import { Test } from "@nestjs/testing"
 import request from 'supertest'
+import { getAuthToken } from "../../../../test/utils/get-auth-token"
 
 describe("Appointment", () => {
   let app: INestApplication
   let prisma: PrismaService
+  let token: string
   let service: Awaited<ReturnType<PrismaService['service']['create']>>
   let employee: Awaited<ReturnType<PrismaService['employee']['create']>>
 
@@ -19,6 +21,8 @@ describe("Appointment", () => {
     prisma = moduleRef.get(PrismaService)
 
     await app.init()
+
+    token = await getAuthToken({ app, prisma, role: 'ADMIN' })
 
     service = await prisma.service.create({
       data: { name: 'Pintura', description: 'Pintura interna e externa' },
@@ -73,7 +77,10 @@ describe("Appointment", () => {
       },
     })
 
-    const response = await request(app.getHttpServer()).put('/appointment').send({
+    const response = await request(app.getHttpServer())
+      .put('/appointment')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
       id: appointment.id,
       status: 'CONFIRMED',
       date: new Date(),
@@ -94,7 +101,10 @@ describe("Appointment", () => {
       },
     })
 
-    const response = await request(app.getHttpServer()).post('/appointment/admin').send({
+    const response = await request(app.getHttpServer())
+      .post('/appointment/admin')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
       clientId: client.id,
       serviceName: 'Pintura',
       employeeId: employee.id,
