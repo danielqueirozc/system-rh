@@ -4,18 +4,24 @@ import type { INestApplication } from "@nestjs/common"
 import { Test } from "@nestjs/testing"
 import request from 'supertest'
 import { getAuthToken } from "../../../../test/utils/get-auth-token"
+import { EmailService } from "@/email/email.service"
 
 describe("Appointment", () => {
   let app: INestApplication
   let prisma: PrismaService
   let token: string
+  // função falsa no lugar do envio de e-mail real (não chama o Resend)
+  const sendEmailMock = vi.fn().mockResolvedValue(undefined)
   let service: Awaited<ReturnType<PrismaService['service']['create']>>
   let employee: Awaited<ReturnType<PrismaService['employee']['create']>>
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile()
+    })
+      .overrideProvider(EmailService)
+      .useValue({ sendAppointmentConfirmation: sendEmailMock })
+      .compile()
 
     app = moduleRef.createNestApplication()
     prisma = moduleRef.get(PrismaService)
@@ -54,8 +60,10 @@ describe("Appointment", () => {
     })
 
     expect(response.statusCode).toBe(201)
+    expect(sendEmailMock).toHaveBeenCalledOnce()
   })
 
+    // client
     test('[PUT] /appointment', async () => {
     const client = await prisma.client.create({
       data: {
@@ -67,6 +75,7 @@ describe("Appointment", () => {
       },
     })
 
+    // system
     const appointment = await prisma.appointment.create({
       data: {
         clientId: client.id,
