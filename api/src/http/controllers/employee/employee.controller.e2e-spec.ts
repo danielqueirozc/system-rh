@@ -9,8 +9,6 @@ describe("Employee", () => {
   let app: INestApplication
   let prisma: PrismaService
   let token: string
-  // let service: Awaited<ReturnType<PrismaService['service']['create']>>
-  // let employee: Awaited<ReturnType<PrismaService['employee']['create']>>
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -24,23 +22,6 @@ describe("Employee", () => {
 
     token = await getAuthToken({ app, prisma, role: 'ADMIN' })
 
-    // service = await prisma.service.create({
-    //   data: { name: 'Pintura', description: 'Pintura interna e externa' },
-    // })
-
-    // employee = await prisma.employee.create({
-    //   data: {
-    //     name: 'Fernanda Oliveira',
-    //     function: 'Pintora',
-    //     status: 'ACTIVE',
-    //     email: 'fernanda.oliveira@avila.com',
-    //     phone: '(11) 91111-0005',
-    //   },
-    // })
-
-    // await prisma.employeeService.create({
-    //   data: { employeeId: employee.id, serviceId: service.id },
-    // })
   })
 
   test('[POST] /employee', async () => {
