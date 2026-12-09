@@ -24,6 +24,10 @@ describe("Employee", () => {
 
   })
 
+  afterAll(async () => {
+    await app.close()
+  })
+
   test('[POST] /employee', async () => {
     const response = await request(app.getHttpServer())
       .post('/employee')
