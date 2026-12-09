@@ -27,6 +27,10 @@ describe('Service (e2e)', () => {
     })
   })
 
+  afterAll(async () => {
+    await app.close()
+  })
+
   test('[GET] /service', async () => {
     const response = await request(app.getHttpServer())
       .get('/service')

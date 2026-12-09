@@ -24,6 +24,10 @@ describe("Budget", () => {
     token = await getAuthToken({ app, prisma, role: 'ADMIN' })
   })
 
+  afterAll(async () => {
+    await app.close()
+  })
+
   test('[POST] /budget', async () => {
     const client = await prisma.client.create({
       data: {

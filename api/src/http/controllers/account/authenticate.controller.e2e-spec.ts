@@ -21,6 +21,10 @@ describe('Authenticate (E2E)', () => {
     await app.init()
   })
 
+  afterAll(async () => {
+    await app.close()
+  })
+
   test('[POST] /sessions', async () => {
     await prisma.user.create({
       data: {

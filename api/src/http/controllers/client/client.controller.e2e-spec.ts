@@ -24,6 +24,10 @@ describe('Client (e2e)', () => {
     token = await getAuthToken({ app, prisma, role: 'ADMIN' })
   })
 
+  afterAll(async () => {
+    await app.close()
+  })
+
   test('[POST] /client', async () => {
     const response = await request(app.getHttpServer())
     .post('/client')

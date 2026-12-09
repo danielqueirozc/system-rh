@@ -24,6 +24,10 @@ describe('Create Account (e2e)', () => {
     token = await getAuthToken({ app, prisma, role: 'ADMIN' })
   })
 
+  afterAll(async () => {
+    await app.close()
+  })
+
   test('[POST] /accounts as ADMIN', async () => {
     const response = await request(app.getHttpServer())
       .post('/accounts')

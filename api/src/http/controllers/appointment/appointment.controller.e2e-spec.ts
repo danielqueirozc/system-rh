@@ -10,7 +10,7 @@ describe("Appointment", () => {
   let app: INestApplication
   let prisma: PrismaService
   let token: string
-  // função falsa no lugar do envio de e-mail real (não chama o Resend)
+
   const sendEmailMock = vi.fn().mockResolvedValue(undefined)
   let service: Awaited<ReturnType<PrismaService['service']['create']>>
   let employee: Awaited<ReturnType<PrismaService['employee']['create']>>
@@ -19,12 +19,12 @@ describe("Appointment", () => {
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
     })
-      .overrideProvider(EmailService)
-      .useValue({ sendAppointmentConfirmation: sendEmailMock })
+      .overrideProvider(EmailService)// trocar esse
+      .useValue({ sendAppointmentConfirmation: sendEmailMock }) // por esse
       .compile()
 
-    app = moduleRef.createNestApplication()
-    prisma = moduleRef.get(PrismaService)
+    app = moduleRef.createNestApplication() // cria o app http
+    prisma = moduleRef.get(PrismaService) // pega o prisma para usar no teste
 
     await app.init()
 
@@ -47,6 +47,10 @@ describe("Appointment", () => {
     await prisma.employeeService.create({
       data: { employeeId: employee.id, serviceId: service.id },
     })
+  })
+
+  afterAll(async () => {
+    await app.close()
   })
 
   test('[POST] /appointment', async () => {
