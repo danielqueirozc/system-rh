@@ -103,6 +103,7 @@ describe("Appointment", () => {
     expect(response.statusCode).toBe(200)
   })
 
+  // system
   test('[POST] /appointment/admin', async () => {
     const client = await prisma.client.create({
       data: {
@@ -126,5 +127,36 @@ describe("Appointment", () => {
     })
 
     expect(response.statusCode).toBe(201)
+  })
+
+  test('[POST] /appointment does not overwrite existing client data', async () => {
+    const client = await prisma.client.create({
+      data: {
+        name: 'flavin do pneu',
+        email: 'flavin@test.com',
+        phone: '45335830',
+        address: 'Rua 28',
+        status: 'ACTIVE',
+      },
+    })
+
+    const response = await request(app.getHttpServer()).post('/appointment').send({
+      serviceName: 'Pintura',
+      serviceDate: new Date(),
+      clientName: 'Matias',
+      clientEmail: 'flavin@test.com',
+      clientPhone: '11964547273',
+      clientAddress: 'Rua 111',
+    })
+   
+    const search = await prisma.client.findUnique({
+      where: { email: client.email }
+    })
+
+    expect(response.statusCode).toBe(201)
+    expect(search).toMatchObject({
+      name: 'flavin do pneu',
+      phone: '45335830',
+    })
   })
 })
