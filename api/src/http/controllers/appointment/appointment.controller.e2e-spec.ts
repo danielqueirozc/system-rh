@@ -68,7 +68,7 @@ describe("Appointment", () => {
   })
 
     // client
-    test('[PUT] /appointment', async () => {
+  test('[PUT] /appointment', async () => {
     const client = await prisma.client.create({
       data: {
         name: 'Roberto',
@@ -158,5 +158,59 @@ describe("Appointment", () => {
       name: 'flavin do pneu',
       phone: '45335830',
     })
+  })
+
+  test('[POST] /appointment saves description to appointment', async () => {
+    const response = await request(app.getHttpServer()).post('/appointment').send({
+      serviceName: 'Pintura',
+      serviceDate: new Date(),
+      clientName: 'Renato',
+      clientEmail: 'renatin@test.com',
+      clientPhone: '11963360274',
+      clientAddress: 'Rua do alfinetes',
+      clientDescription: 'pintar a sala de azul'
+    })
+
+    const onDatabase = await prisma.appointment.findUnique({
+      where: {
+        id: response.body.appointment.id
+      }
+    })
+
+    expect(response.statusCode).toBe(201)
+    expect(onDatabase).toMatchObject({
+      description: 'pintar a sala de azul',
+    })
+  })
+
+  test('[POST] /appointment email with the name to register', async () => {
+    await prisma.client.create({
+      data: {
+        name: 'luquinhas do fogao',
+        email: 'luquinhas@test.com',
+        phone: '45335831',
+        address: 'Rua 25',
+        status: 'ACTIVE',
+      },
+    })
+
+    const response = await request(app.getHttpServer()).post('/appointment').send({
+      serviceName: 'Pintura',
+      serviceDate: new Date(),
+      clientName: 'Renato',
+      clientEmail: 'luquinhas@test.com',
+      clientPhone: '45335831',
+      clientAddress: 'Rua 25',
+      clientDescription: 'pintar a sala de azul'
+    })
+
+    expect(response.statusCode).toBe(201)
+    expect(sendEmailMock).toHaveBeenCalledWith(
+      'luquinhas@test.com',
+      expect.objectContaining({
+        clientName: 'luquinhas do fogao'
+      })
+    )
+
   })
 })
