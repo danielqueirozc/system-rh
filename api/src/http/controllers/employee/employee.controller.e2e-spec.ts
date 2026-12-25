@@ -21,7 +21,6 @@ describe("Employee", () => {
     await app.init()
 
     token = await getAuthToken({ app, prisma, role: 'ADMIN' })
-
   })
 
   afterAll(async () => {
@@ -89,5 +88,72 @@ describe("Employee", () => {
       .delete(`/employee/${employee.id}`)
       .set('Authorization', `Bearer ${token}`)
     expect(response.statusCode).toBe(204)
+  })
+
+  test('[DELETE] /employee keeps appointments and removes services', async () => {
+    const client = await prisma.client.create({
+      data: {
+        name: 'jao',
+        email: 'jaopichau@gmail.com',
+        phone: '45335834',
+        address: 'Rua dos alfinetes 328'
+      }
+    })
+
+    const service = await prisma.service.create({
+      data: { name: 'Pintura', description: 'Pintura interna e externa' },
+    })
+
+    const employee = await prisma.employee.create({
+      data: {
+        name: 'Fernanda Oliveira',
+        function: 'Pintora',
+        status: 'ACTIVE',
+        email: 'fernanda.oliveira@avila.com',
+        phone: '(11) 91111-0005',
+      },
+    })
+
+    await prisma.employeeService.create({
+      data: {
+        employeeId: employee.id,
+        serviceId: service.id,
+      }
+    })
+
+    const appointment = await prisma.appointment.create({
+      data: {
+        serviceDate: new Date(),
+        status: "CONFIRMED",
+        description: 'Pintar 2 quartos',
+        clientId: client.id,
+        serviceId: service.id,
+        employeeId: employee.id,
+      }
+    })
+
+    
+    const deleteEmployee = await request(app.getHttpServer())
+    .delete(`/employee/${employee.id}`)
+    .set('Authorization', `Bearer ${token}`)
+
+    const employeeServiceCount = await prisma.employeeService.count({
+      where: {
+        employeeId: employee.id
+      }
+    })
+
+    const appointmentOnDatabase = await prisma.appointment.findUnique({
+      where: {
+        id: appointment.id
+      }
+    })
+
+    expect(deleteEmployee.statusCode).toBe(204)
+    expect(employeeServiceCount).toBe(0)
+    expect(appointmentOnDatabase).toMatchObject({
+      employeeId: null
+    })
+    
   })
 })
