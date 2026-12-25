@@ -18,7 +18,7 @@ export class DeleteEmployee {
         throw new NotFoundException(`Employee not found, ${id}`)
     }
 
-    // apague os serviços e o funcionario, se não der pra fazer os dois, não faça nenhum"
+    // apague os serviços e o funcionario, se não der pra fazer os dois, não faça nenhum
     await this.prisma.$transaction([
       this.prisma.employeeService.deleteMany({ where: { employeeId: id } }),
       this.prisma.employee.delete({ where: { id } }),
