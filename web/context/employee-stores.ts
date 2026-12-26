@@ -60,7 +60,6 @@ export const useEmployeeStore = create<EmployeeStoreType>()(
     },
     deleteEmployee: async (id: string) => {
       try {
-        console.log(id, 'context')
         await employeeService.delete(id)
 
         set(state => ({

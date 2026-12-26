@@ -43,11 +43,6 @@ export const useReportStore = create<ReportStoreType>()(
     getReports: async (year?: number) => {
       try {
         const response = await reportService.get(year)
-        console.log(response.totalRevenueVariation)
-        console.log(response.realizedServicesVariation)
-        console.log(response.averageTicketVariation)
-        console.log(response.conversionRateVariation)
-        console.log(response.employeePerformance)
 
         set({
           revenueTotal: response.revenueTotal,

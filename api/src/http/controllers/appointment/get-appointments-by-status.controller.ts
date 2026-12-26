@@ -31,7 +31,6 @@ export class GetAppointmentByStatus {
       }
     })
 
-    // console.log(appointments)
 
     return { appointments }
   }

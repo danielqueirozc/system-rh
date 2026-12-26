@@ -40,9 +40,7 @@ export const authService = {
     return response.data
   },
   autheticate: async ({ email, password }: AuthenticateProps) => {
-    console.log('indo')
     const response = await api.post('/sessions', { email, password })
-    console.log(response.data)
     return response.data
   }
 }
@@ -57,8 +55,6 @@ export const appointmentService = {
     return response.data
   },
   createAdmin: async (data: CreateAppointmentAdminProps) => {
-    console.log('axios', data)
-    
     const response = await api.post('/appointment/admin', data)
     return response.data
   },
@@ -72,7 +68,6 @@ export const appointmentService = {
 export const employeeService = {
   get: async () => {
     const response = await api.get('/employee')
-    console.log(response.data)
     return response.data
   },
   create: async (data: CreateEmployee) => {
@@ -94,9 +89,7 @@ export const clientService = {
     return response.data
   },
   create: async (data: CreateClientProps) => {
-    // console.log('estou no axios', data)
     const response = await api.post('/client', data)
-    console.log('axios', response.data)
     return response.data
   },
   delete: async (id: string) => {
@@ -114,7 +107,6 @@ export const budgetService = {
     return response.data
   },
   create: async (data: CreateBudgetProps) => {
-    console.log('axios', data)
     const response = await api.post('/budget', data)
     return response.data
   },
