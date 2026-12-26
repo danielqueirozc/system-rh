@@ -32,7 +32,6 @@ export function ClientFormDialog() {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
 
-    // console.log('estou no form', form)
     await createClient(form)
 
     setForm(emptyForm)

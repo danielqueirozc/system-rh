@@ -30,7 +30,6 @@ export const useClientStore = create<ClientStoreType>()(
     },
     createClient: async (data: CreateClientProps) => {
       try {
-        // console.log('estou no contexto', data)
         const response = await clientService.create(data)
         // coloquei return para se um dia precisar pegar o cliet recem-criado
         set(state => ({ client: [... state.client, response.client] }))
