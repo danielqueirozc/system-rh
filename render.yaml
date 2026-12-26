@@ -1,0 +1,27 @@
+# Configuração da API no Render (Blueprint).
+# No painel do Render: New > Blueprint > escolher este repositório.
+# As variáveis com "sync: false" são pedidas no momento da criação e nunca ficam no Git.
+services:
+  - type: web
+    name: system-rh-api
+    runtime: node
+    plan: free
+    region: virginia
+    rootDir: api
+    buildCommand: pnpm install --frozen-lockfile && pnpm build
+    startCommand: pnpm start:prod
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: WEB_URL
+        sync: false
+      - key: JWT_PRIVATE_KEY
+        sync: false
+      - key: JWT_PUBLIC_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
