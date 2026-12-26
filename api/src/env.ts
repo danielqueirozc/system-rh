@@ -8,7 +8,7 @@ export const envSchema = z.object({
   RESEND_API_KEY: z.string(),
   ADMIN_EMAIL: z.string(),
   ADMIN_PASSWORD: z.string(),
-  // endereço do front que pode chamar a API (CORS)
+  // url do front que pode chamar a api (cors)
   WEB_URL: z.string().url().default('http://localhost:3001'),
 })
 
