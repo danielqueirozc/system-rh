@@ -11,10 +11,30 @@ import { useRouter } from 'next/navigation'
 
 const emptyForm = { email: '', password: '' }
 
+// conta de demonstração (portfólio): só aparece se as duas variáveis estiverem definidas
+const demoEmail = process.env.NEXT_PUBLIC_DEMO_EMAIL
+const demoPassword = process.env.NEXT_PUBLIC_DEMO_PASSWORD
+
+function DemoAccess({ onUse }: { onUse: () => void }) {
+  if (!demoEmail || !demoPassword) return null
+
+  return (
+    <div className="flex flex-col gap-2 rounded-lg border border-blue/20 bg-blue/5 p-4 text-sm">
+      <strong className="text-black">Conta de demonstração</strong>
+      <p className="text-gray-600">E-mail: <span className="font-medium text-black">{demoEmail}</span></p>
+      <p className="text-gray-600">Senha: <span className="font-medium text-black">{demoPassword}</span></p>
+      <button type="button" onClick={onUse} className="self-start font-medium text-blue">
+        Preencher com a conta demo
+      </button>
+    </div>
+  )
+}
+
 export default function Login() {
   const [windowWidth, setWindowWidth] = useState(0)
   const [form, setForm] = useState(emptyForm)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const { authenticate, token, hasHydrated } = useAuthStore()
 
@@ -42,9 +62,14 @@ export default function Login() {
     setForm(prev => ({ ... prev, [field]: value }))
   }
 
+  function fillDemoAccount() {
+    setForm({ email: demoEmail ?? '', password: demoPassword ?? '' })
+  }
+
   async function handleSubmit(event: FormEvent) {
     setErrorMessage(null)
     event.preventDefault()
+    setIsSubmitting(true)
 
     try {
       await authenticate(form)
@@ -56,8 +81,17 @@ export default function Login() {
       } else {
         setErrorMessage('Não foi possível entrar. Tente novamente.')
       }
+    } finally {
+      setIsSubmitting(false)
     }
   }
+
+  // o servidor gratuito "dorme" sem uso; o primeiro login pode demorar
+  const submittingNotice = isSubmitting && (
+    <p className="text-sm text-gray-500 text-center">
+      O primeiro acesso pode levar até 1 minuto enquanto o servidor inicia.
+    </p>
+  )
 
   if (!hasHydrated || token) {
     return null
@@ -109,6 +143,8 @@ export default function Login() {
               </p>
             </div>
 
+            <DemoAccess onUse={fillDemoAccount} />
+
             <form onSubmit={handleSubmit} className="flex flex-col gap-6">
               <div className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1">
@@ -149,7 +185,11 @@ export default function Login() {
                 <p className="text-sm text-red-500">{errorMessage}</p>
               )}
 
-              <Button type="submit" className="bg-blue py-4.5 w-full">Entrar</Button>
+              <Button type="submit" disabled={isSubmitting} className="bg-blue py-4.5 w-full">
+                {isSubmitting ? 'Entrando...' : 'Entrar'}
+              </Button>
+
+              {submittingNotice}
 
               <div className="flex justify-center gap-2">
                 <p className="text-gray-600 text-sm">Não tem uma conta?</p>
@@ -194,6 +234,8 @@ export default function Login() {
           </p>
         </div>
 
+        <DemoAccess onUse={fillDemoAccount} />
+
         <form onSubmit={handleSubmit} className="flex flex-col gap-6">
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
@@ -234,7 +276,11 @@ export default function Login() {
             <p className="text-sm text-red-500">{errorMessage}</p>
           )}
 
-          <Button type="submit" className="bg-blue py-4.5">Entrar</Button>
+          <Button type="submit" disabled={isSubmitting} className="bg-blue py-4.5">
+            {isSubmitting ? 'Entrando...' : 'Entrar'}
+          </Button>
+
+          {submittingNotice}
 
           <div className="flex justify-center gap-2">
             <p className="text-gray-500 text-sm">Não tem uma conta?</p>
